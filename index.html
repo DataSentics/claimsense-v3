@@ -185,15 +185,11 @@ footer a:hover { color:#FF5539 !important; transition:color .2s ease; }
 <!-- ===================== HEADER ===================== -->
 <header style="position:sticky; top:0; z-index:50; background:rgba(255,255,255,0.88); backdrop-filter:blur(14px); border-bottom:1px solid #f0e6e3;">
   <nav style="max-width:1280px; margin:0 auto; padding:14px 32px; display:flex; align-items:center; justify-content:space-between; gap:24px;">
-    <!-- LEFT zone: ClaimSense logo (+ mobile-only “built by Bull”) -->
+    <!-- LEFT zone: ClaimSense logo -->
     <div style="display:flex; align-items:center; gap:12px; flex:0 0 auto;">
       <a href="#top" onClick="{{ goTop }}" style="display:flex; align-items:center;">
         <img src="/assets/logos/ClaimSense_logo_black.svg" alt="ClaimSense" style="height:32px; width:auto; transform:translateY(1.1px);">
       </a>
-      <span data-mobile-badge="" style="display:none; align-items:center; gap:6px; padding-left:8px; border-left:1px solid #e5e7eb;">
-        <span style="font:400 10px/1.2 'Tosh A',sans-serif; color:#8a827d; white-space:nowrap;">built by</span>
-        <img src="/assets/bull/BULL_LOGO_COLOR_RGB.svg" alt="Bull" style="height:22px; width:auto; transform:translateY(-0.5px);">
-      </span>
     </div>
     <!-- CENTER zone: nav links -->
     <div style="display:flex; align-items:center; justify-content:center; gap:34px; flex:1 1 auto;" data-nav="">
@@ -227,10 +223,10 @@ footer a:hover { color:#FF5539 !important; transition:color .2s ease; }
         <span style="font:400 14px/1.2 'Tosh A',sans-serif; color:#6b7280; white-space:nowrap;">built by</span>
         <img src="/assets/bull/BULL_LOGO_COLOR_RGB.svg" alt="Bull" style="height:26px; width:auto;">
       </span>
-      <span style="width:1px; align-self:stretch; min-height:26px; background:#e5e7eb; margin-left:24px;"></span>
+      <span style="width:1px; align-self:stretch; min-height:26px; background:#e5e7eb; margin-left:24px;" data-nav-divider=""></span>
       <span data-lang-switch style="display:flex; align-items:center; gap:6px; margin-left:24px;"><a href="/" hreflang="en" aria-current="true" style="font:700 13px/1 'Roboto',sans-serif; color:#0d0d0d; text-decoration:none; white-space:nowrap;">EN</a><span aria-hidden="true" style="color:#d6cec9;">&middot;</span><a href="/de/" hreflang="de" style="font:500 13px/1 'Roboto',sans-serif; color:#6b7280; text-decoration:none; white-space:nowrap;">DE</a></span>
       <button onClick="{{ scrollToDemo }}" data-nav-cta="" style="margin-left:24px; background:#FF5539; color:#000; border:3px solid #FF5539; border-radius:8px; padding:11px 22px; font:500 15px 'Roboto',sans-serif; cursor:pointer; box-shadow:0 2px 10px rgba(255,85,57,0.28); white-space:nowrap;">Book a walkthrough</button>
-      <button data-nav-burger="" type="button" aria-label="Open menu" aria-expanded="false" style="display:none; align-items:center; justify-content:center; width:44px; height:44px; padding:0; background:none; border:none; cursor:pointer; color:#0d0d0d;">
+      <button data-nav-burger="" type="button" aria-label="Open menu" aria-expanded="false" style="flex-shrink:0; display:none; align-items:center; justify-content:center; width:44px; height:44px; padding:0; background:none; border:none; cursor:pointer; color:#0d0d0d;">
         <svg data-burger-icon="" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
       </button>
     </div>
@@ -1493,21 +1489,31 @@ class Component extends DCLogic {
     const mobileNav = w < 900;
     if (burger) burger.style.display = mobileNav ? 'flex' : 'none';
     if (navCta) navCta.style.display = mobileNav ? 'none' : '';
-    const mobileBadge = document.querySelector('[data-mobile-badge]');
-    if (mobileBadge) mobileBadge.style.display = (mobileNav && w >= 340) ? 'flex' : 'none';
+    // Header "built by Bull" lockup (one per header, always in the right zone):
+    // >=1040 next to the CTA with its divider; 900-1039 hidden (the centre nav needs
+    // the room); 350-899 just left of the hamburger (scaled down below 600 so it fits
+    // next to the logo on phones); below 350 hidden so the logo and the hamburger
+    // always fit.
+    const badge = document.querySelector('[data-trust-badge]');
+    const divider = document.querySelector('[data-nav-divider]');
+    const showBadge = w >= 1040 || (mobileNav && w >= 350);
+    if (badge) {
+      badge.style.display = showBadge ? 'flex' : 'none';
+      badge.style.marginRight = mobileNav ? '12px' : '0';
+      const smallBadge = w < 600;
+      const badgeText = badge.querySelector('span');
+      const badgeLogo = badge.querySelector('img');
+      if (badgeText) badgeText.style.fontSize = smallBadge ? '12px' : '14px';
+      if (badgeLogo) badgeLogo.style.height = smallBadge ? '22px' : '26px';
+    }
+    if (divider) divider.style.display = w >= 1040 ? 'block' : 'none';
     if (!mobileNav) {
       const mm = document.querySelector('[data-mobile-menu]');
       if (mm) mm.style.display = 'none';
       if (burger) burger.setAttribute('aria-expanded', 'false');
     }
-    const badge = document.querySelector('[data-trust-badge]');
-    if (badge) {
-      const divider = badge.nextElementSibling;
-      if (w >= 1040) { badge.style.display = 'flex'; if (divider) divider.style.display = 'block'; }
-      const langSw = document.querySelector('[data-lang-switch]');
-      if (langSw) langSw.style.display = w >= 900 ? 'flex' : 'none';
-      else { badge.style.display = 'none'; if (divider) divider.style.display = 'none'; }
-    }
+    const langSw = document.querySelector('[data-lang-switch]');
+    if (langSw) langSw.style.display = w >= 900 ? 'flex' : 'none';
   }
 
   dismissIntro() {
